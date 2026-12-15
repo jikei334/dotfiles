@@ -35,12 +35,12 @@ call ddu#custom#patch_local('filer', {
 \       },
 \   },
 \})
-autocmd TabEnter,CursorHold,FocusGained <buffer>
-\   call ddu#ui#filer#do_action('checkItem')
+autocmd TabEnter,CursorHold,FocusGained *
+\   call ddu#ui#do_action('checkItems')
 autocmd FileType ddu-filer call s:ddu_filer_settings()
 function! s:ddu_filer_settings() abort
     nnoremap <buffer><silent> <Esc>
-\       <Cmd>call ddu#ui#filer#do_action('quit')<CR>
+\       <Cmd>call ddu#ui#do_action('quit')<CR>
     nnoremap <buffer><expr> <CR>
 \       ddu#ui#get_item()->get('isTree', v:false) ?
 \       "<Cmd>call ddu#ui#do_action('itemAction', {
@@ -50,18 +50,18 @@ function! s:ddu_filer_settings() abort
 \           'name': 'open'
 \       })<CR>"
     nnoremap <buffer><silent> <BS>
-\       <Cmd>call ddu#ui#filer#do_action('itemAction', {
+\       <Cmd>call ddu#ui#do_action('itemAction', {
 \           'name': 'narrow',
 \           'params': {
 \               'path': '..',
 \           },
 \       })<CR>
     nnoremap <buffer><silent> t
-\       <Cmd>call ddu#ui#filer#do_action('itemAction', {
+\       <Cmd>call ddu#ui#do_action('itemAction', {
 \           'name': 'newFile',
 \       })<CR>
     nnoremap <buffer><silent> mk
-\       <Cmd>call ddu#ui#filer#do_action('itemAction', {
+\       <Cmd>call ddu#ui#do_action('itemAction', {
 \           'name': 'newDirectory',
 \       })<CR>
 endfunction
@@ -95,21 +95,21 @@ tnoremap <C-[> <C-\><C-n>
 
 autocmd FileType deol call s:deol_settings()
 function! s:deol_settings() abort
-    nnoremap <buffer> <C-n> <Plug>(deol_next_prompt)
-    nnoremap <buffer> <C-p> <Plug>(deol_previous_prompt)
-    nnoremap <buffer> <CR> <Plug>(deol_execute_line)
-    nnoremap <buffer> A <Plug>(deol_start_append_last)
-    nnoremap <buffer> I <Plug>(deol_start_insert_first)
-    nnoremap <buffer> a <Plug>(deol_start_append)
-    nnoremap <buffer> i <Plug>(deol_start_insert)
-    nnoremap <buffer> e <Plug>(deol_edit)
-    nnoremap <buffer> q <Plug>(deol_quit)
+    nmap <buffer> <C-n> <Plug>(deol_next_prompt)
+    nmap <buffer> <C-p> <Plug>(deol_previous_prompt)
+    nmap <buffer> <CR> <Plug>(deol_execute_line)
+    nmap <buffer> A <Plug>(deol_start_append_last)
+    nmap <buffer> I <Plug>(deol_start_insert_first)
+    nmap <buffer> a <Plug>(deol_start_append)
+    nmap <buffer> i <Plug>(deol_start_insert)
+    nmap <buffer> e <Plug>(deol_edit)
+    nmap <buffer> q <Plug>(deol_quit)
 endfunction
 
 autocmd BufEnter deol-edit@default call s:deol_edit_settings()
 function! s:deol_edit_settings() abort
-    nnoremap <buffer> <CR> <Plug>(deol_execute_line)
-    nnoremap <buffer> q <Plug>(deol_quit)
-    inoremap <buffer> <CR> <Plug>(deol_execute_line)
+    nmap <buffer> <CR> <Plug>(deol_execute_line)
+    nmap <buffer> q <Plug>(deol_quit)
+    imap <buffer> <CR> <Plug>(deol_execute_line)
 endfunction
 '''
