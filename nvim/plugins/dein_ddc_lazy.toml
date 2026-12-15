@@ -44,7 +44,7 @@ call ddc#custom#patch_global('sourceParams', #{
 \   },
 \   lsp: #{
 \       snippetEngine: denops#callback#register({
-\           body -> vsnip#anonymous(body)
+\           body -> denippet#anonymous(body)
 \       }),
 \       enableResolveItem: v:true,
 \       enableAdditionalTextEdit: v:true,
@@ -158,10 +158,6 @@ vim.lsp.config('ts_ls', {
 vim.lsp.enable('ts_ls')
 
 vim.lsp.inlay_hint.enable(true)
-
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
-    border = "none",
-})
 EOF
 '''
 
@@ -183,15 +179,18 @@ for file in glob(dir . '*.*', 1, 1)
     call denippet#load(file)
 endfor
 
-inoremap <C-k> <Plug>(denippet-expand)
-inoremap <expr> <Tab> denippet#jumpable() ? '<Plug>(denippet-jump-next)' : '<Tab>'
-snoremap <expr> <Tab> denippet#jumpable() ? '<Plug>(denippet-jump-next)' : '<Tab>'
-inoremap <expr> <S-Tab> denippet#jumpable(-1) ? '<Plug>(denippet-jump-next-prev)' : '<Tab>'
-snoremap <expr> <S-Tab> denippet#jumpable(-1) ? '<Plug>(denippet-jump-next-prev)' : '<Tab>'
+imap <C-k> <Plug>(denippet-expand)
+imap <expr> <Tab> denippet#jumpable() ? '<Plug>(denippet-jump-next)' : '<Tab>'
+smap <expr> <Tab> denippet#jumpable() ? '<Plug>(denippet-jump-next)' : '<Tab>'
+imap <expr> <S-Tab> denippet#jumpable(-1) ? '<Plug>(denippet-jump-prev)' : '<S-Tab>'
+smap <expr> <S-Tab> denippet#jumpable(-1) ? '<Plug>(denippet-jump-prev)' : '<S-Tab>'
 '''
 
 [[plugins]]
 repo = 'github/copilot.vim'
+hook_add = '''
+let g:copilot_no_maps = v:true
+'''
 
 [[plugins]]
 repo = 'Shougo/ddc-source-copilot'
@@ -199,6 +198,5 @@ on_source = ['copilot.vim', 'denops.vim', 'ddc.vim']
 hook_source = '''
 lua << EOF
 vim.g.copilot_enabled = false
-vim.g.coliplot_no_maps = true
 EOF
 '''
