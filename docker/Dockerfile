@@ -12,9 +12,11 @@ RUN apt update && apt -y upgrade && \
         ca-certificates \
         curl \
         dotnet-sdk-10.0 \
+        fd-find \
         git \
         libssl-dev \
         pkg-config \
+        ripgrep \
         sudo \
         unzip \
         wget \
