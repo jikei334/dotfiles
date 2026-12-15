@@ -51,6 +51,9 @@ RUN if ! id -u ${USERNAME} > /dev/null 2>&1; then \
         useradd -m -u ${UID} -g ${GID} -s /usr/bin/zsh ${USERNAME}; \
     fi
 
+RUN echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
+    && chmod 0440 /etc/sudoers.d/${USERNAME}
+
 SHELL ["/usr/bin/zsh", "-c"]
 
 USER ${USERNAME}

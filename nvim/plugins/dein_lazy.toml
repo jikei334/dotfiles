@@ -27,3 +27,10 @@ let g:mkdp_port = 7777
 let g:mkdp_echo_preview_url = 1
 let g:mkdp_open_to_the_world = 1
 '''
+
+[[plugins]]
+repo = 'coder/claudecode.nvim'
+on_cmd = ['ClaudeCode', 'ClaudeCodeFocus', 'ClaudeCodeSend', 'ClaudeCodeAdd']
+hook_post_source = '''
+lua require('claudecode').setup({})
+'''

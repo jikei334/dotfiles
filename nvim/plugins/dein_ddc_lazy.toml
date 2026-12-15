@@ -143,12 +143,12 @@ vim.lsp.config('rust_analyzer', {
 })
 vim.lsp.enable('rust_analyzer')
 
-vim.lsp.config('csharp_ls', {
-    capabilities = capabilities,
-    settings = {
-    },
-})
-vim.lsp.enable('csharp_ls')
+-- vim.lsp.config('csharp_ls', {
+--     capabilities = capabilities,
+--     settings = {
+--     },
+-- })
+-- vim.lsp.enable('csharp_ls')
 
 vim.lsp.config('ts_ls', {
     capabilities = capabilities,

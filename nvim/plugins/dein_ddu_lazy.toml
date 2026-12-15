@@ -57,11 +57,11 @@ function! s:ddu_filer_settings() abort
 \           },
 \       })<CR>
     nnoremap <buffer><silent> t
-\       <Cmd>call ddu#ui#filer#do_action('itemAction' {
+\       <Cmd>call ddu#ui#filer#do_action('itemAction', {
 \           'name': 'newFile',
 \       })<CR>
     nnoremap <buffer><silent> mk
-\       <Cmd>call ddu#ui#filer#do_action('itemAction' {
+\       <Cmd>call ddu#ui#filer#do_action('itemAction', {
 \           'name': 'newDirectory',
 \       })<CR>
 endfunction
