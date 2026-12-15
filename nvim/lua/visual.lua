@@ -48,7 +48,7 @@ vim.api.nvim_create_autocmd("FileType", {
             expandtab = false,
         }
         for k, v in pairs(ws_option) do
-            vim.opt[k] = v
+            vim.opt_local[k] = v
         end
     end
 })
