@@ -5,6 +5,11 @@ on_cmd = 'Dein'
 [[plugins]]
 repo = 'jiangmiao/auto-pairs'
 on_event = ['InsertEnter']
+# auto-pairs maps keys on BufEnter, which has already fired for the buffer
+# that triggered the lazy load, so set it up for that buffer here.
+hook_post_source = '''
+call AutoPairsTryInit()
+'''
 
 [[plugins]]
 repo = 'Shougo/context_filetype.vim'
