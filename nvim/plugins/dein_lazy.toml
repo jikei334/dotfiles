@@ -39,3 +39,90 @@ on_cmd = ['ClaudeCode', 'ClaudeCodeFocus', 'ClaudeCodeSend', 'ClaudeCodeAdd']
 hook_post_source = '''
 lua require('claudecode').setup({})
 '''
+
+[[plugins]]
+repo = 'stevearc/conform.nvim'
+on_event = ['BufRead', 'BufNewFile', 'InsertEnter']
+on_cmd = 'ConformInfo'
+hook_source = '''
+lua << EOF
+-- Use the project's prettier if there is one, otherwise deno fmt.
+local web = { 'prettier', 'deno_fmt', stop_after_first = true }
+
+-- No format_on_save: formatting only runs on <leader>=.
+require('conform').setup({
+    formatters_by_ft = {
+        rust = { 'rustfmt' },
+        javascript = web,
+        javascriptreact = web,
+        typescript = web,
+        typescriptreact = web,
+        json = web,
+        jsonc = web,
+        css = web,
+        html = web,
+        markdown = web,
+        yaml = web,
+    },
+    default_format_opts = {
+        lsp_format = 'fallback',
+    },
+})
+
+vim.keymap.set({ 'n', 'x' }, '<leader>=', function()
+    require('conform').format({ async = true })
+end, { desc = 'Format buffer or selection' })
+EOF
+'''
+
+[[plugins]]
+repo = 'mfussenegger/nvim-lint'
+on_event = ['BufRead', 'BufNewFile']
+hook_source = '''
+lua << EOF
+local lint = require('lint')
+
+-- Rust and Python are already checked by rust_analyzer and pylsp.
+lint.linters_by_ft = {
+    sh = { 'bash' },
+    bash = { 'bash' },
+    zsh = { 'zsh' },
+}
+-- The default reads /dev/stdin, which zsh cannot open here because nvim-lint
+-- passes stdin as a socket. Check the file on disk instead.
+lint.linters.zsh.stdin = false
+lint.linters.zsh.args = { '--no-exec', '--no-rcs', '--no-globalrcs' }
+
+-- Run these only in projects that have them in node_modules.
+local node_linters = { 'eslint', 'oxlint' }
+local node_filetypes = {
+    javascript = true,
+    javascriptreact = true,
+    typescript = true,
+    typescriptreact = true,
+}
+
+local function run()
+    if vim.bo.buftype ~= '' then
+        return
+    end
+    lint.try_lint()
+    if not node_filetypes[vim.bo.filetype] then
+        return
+    end
+    for _, name in ipairs(node_linters) do
+        for dir in vim.fs.parents(vim.api.nvim_buf_get_name(0)) do
+            if vim.uv.fs_stat(dir .. '/node_modules/.bin/' .. name) then
+                lint.try_lint(name, { cwd = dir })
+                break
+            end
+        end
+    end
+end
+
+vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
+    group = vim.api.nvim_create_augroup('MyLint', { clear = true }),
+    callback = run,
+})
+EOF
+'''
