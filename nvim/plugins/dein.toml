@@ -79,3 +79,38 @@ require('mason').setup({
 })
 EOF
 '''
+
+[[plugins]]
+repo = 'folke/which-key.nvim'
+hook_add = '''
+lua << EOF
+require('which-key').setup({
+    -- Plain text instead of Nerd Font icons.
+    icons = {
+        mappings = false,
+        keys = {
+            C = 'C-', M = 'M-', D = 'D-', S = 'S-',
+            Up = 'Up ', Down = 'Down ', Left = 'Left ', Right = 'Right ',
+            CR = 'CR ', NL = 'NL ', Esc = 'Esc ', BS = 'BS ',
+            Space = 'Space ', Tab = 'Tab ',
+        },
+    },
+    -- Descriptions for mappings defined in Vim script, which cannot have one.
+    spec = {
+        { '<leader>', group = 'Leader', mode = { 'n', 'x' } },
+        { '<leader>c', group = 'Claude Code', mode = { 'n', 'x' } },
+        { '<leader>f', group = 'Find (Telescope)' },
+        { '<leader>ff', desc = 'Files' },
+        { '<leader>fg', desc = 'Grep' },
+        { '<leader>fb', desc = 'Buffers' },
+        { '<leader>fh', desc = 'Help tags' },
+        { '<leader>s', group = 'Shell' },
+        { '<leader>sh', desc = 'Open shell (deol)' },
+        { '<leader>d', desc = 'Go to definition' },
+        { '<leader>e', desc = 'Go to declaration' },
+        { '<leader>h', desc = 'Hover documentation' },
+        { '<C-e>', desc = 'File explorer (ddu)' },
+    },
+})
+EOF
+'''
