@@ -6,6 +6,30 @@ on_event = ['InsertEnter']
 hook_add = '''
 inoremap <C-n> <Cmd>call pum#map#insert_relative(+1)<CR>
 inoremap <C-p> <Cmd>call pum#map#insert_relative(-1)<CR>
+
+nnoremap : <Cmd>call CommandlinePre()<CR>:
+
+function! CommandlinePre() abort
+    call dein#source('ddc.vim')
+
+    cnoremap <expr> <Tab> pum#visible()
+    \   ? '<Cmd>call pum#map#insert_relative(+1)<CR>'
+    \   : ddc#map#manual_complete()
+    cnoremap <S-Tab> <Cmd>call pum#map#insert_relative(-1)<CR>
+    cnoremap <C-y> <Cmd>call pum#map#confirm()<CR>
+    cnoremap <C-e> <Cmd>call pum#map#cancel()<CR>
+
+    autocmd User DDCCmdlineLeave ++once call CommandlinePost()
+
+    call ddc#enable_cmdline_completion()
+endfunction
+
+function! CommandlinePost() abort
+    silent! cunmap <Tab>
+    silent! cunmap <S-Tab>
+    silent! cunmap <C-y>
+    silent! cunmap <C-e>
+endfunction
 '''
 hook_source = '''
 call ddc#custom#patch_global('ui', 'pum')
@@ -37,6 +61,17 @@ call ddc#custom#patch_global('sourceOptions', #{
 \       matchers: [],
 \       minAutoCompleteLength: 0,
 \   },
+\   cmdline: #{
+\       mark: 'cmd',
+\       forceCompletionPattern: '\S/\S*|\.\w*',
+\   },
+\   cmdline_history: #{
+\       mark: 'hist',
+\       sorters: [],
+\   },
+\})
+call ddc#custom#patch_global('cmdlineSources', #{
+\   ':': ['cmdline', 'cmdline_history', 'around'],
 \})
 call ddc#custom#patch_global('sourceParams', #{
 \   around: #{
@@ -58,6 +93,8 @@ call ddc#custom#patch_global('autoCompleteEvents', [
 \   'InsertEnter',
 \   'TextChangedI',
 \   'TextChangedP',
+\   'CmdlineEnter',
+\   'CmdlineChanged',
 \])
 
 call ddc#enable()
@@ -69,6 +106,14 @@ on_source = 'ddc.vim'
 
 [[plugins]]
 repo = 'Shougo/ddc-source-around'
+on_source = 'ddc.vim'
+
+[[plugins]]
+repo = 'Shougo/ddc-source-cmdline'
+on_source = 'ddc.vim'
+
+[[plugins]]
+repo = 'Shougo/ddc-source-cmdline-history'
 on_source = 'ddc.vim'
 
 [[plugins]]

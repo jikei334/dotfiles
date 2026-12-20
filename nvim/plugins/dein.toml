@@ -20,6 +20,30 @@ repo = 'vim-denops/denops.vim'
 repo = 'Shougo/pum.vim'
 
 [[plugins]]
+repo = 'MunifTanjim/nui.nvim'
+
+[[plugins]]
+repo = 'folke/noice.nvim'
+depends = ['nui.nvim']
+hook_add = '''
+lua << EOF
+require('noice').setup({
+    cmdline = {
+        view = 'cmdline_popup',
+    },
+    views = {
+        cmdline_popup = {
+            position = {
+                row = '50%',
+                col = '50%',
+            },
+        },
+    },
+})
+EOF
+'''
+
+[[plugins]]
 repo = "nvim-lua/plenary.nvim"
 
 [[plugins]]
