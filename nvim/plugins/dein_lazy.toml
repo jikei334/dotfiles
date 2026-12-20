@@ -216,6 +216,24 @@ EOF
 '''
 
 [[plugins]]
+repo = 'folke/ts-comments.nvim'
+on_event = ['BufRead', 'BufNewFile']
+hook_source = '''
+lua require('ts-comments').setup()
+'''
+
+[[plugins]]
+repo = 'windwp/nvim-ts-autotag'
+on_event = ['BufRead', 'BufNewFile', 'InsertEnter']
+hook_add = '''
+" auto-pairs wraps this mapping. It needs one written in Vim script.
+inoremap <expr> <CR> vimrc#tag_return()
+'''
+hook_source = '''
+lua require('nvim-ts-autotag').setup()
+'''
+
+[[plugins]]
 repo = 'folke/trouble.nvim'
 # todo-comments.nvim provides the todo list.
 depends = ['todo-comments.nvim']
