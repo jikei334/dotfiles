@@ -70,6 +70,36 @@ nnoremap <silent> <leader>fh :Telescope help_tags<CR>
 '''
 
 [[plugins]]
+repo = 'nvim-treesitter/nvim-treesitter'
+# The last revision for Neovim 0.11. Newer ones need Neovim 0.12.
+# The parsers are built in docker/Dockerfile. Update the revision there too.
+rev = '90cd6580e720caedacb91fdd587b747a6e77d61f'
+hook_add = '''
+lua << EOF
+-- Its indent does not go deeper after '<div>' or 'key:', so keep Vim's own.
+local builtin_indent = { html = true, yaml = true }
+
+vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('MyTreesitter', { clear = true }),
+    callback = function(args)
+        local lang = vim.treesitter.language.get_lang(args.match)
+        -- Without a parser, keep the regex-based highlighting and indent.
+        if not lang
+            or not vim.treesitter.language.add(lang)
+            or not vim.treesitter.query.get(lang, 'highlights')
+        then
+            return
+        end
+        vim.treesitter.start(args.buf, lang)
+        if not builtin_indent[lang] and vim.treesitter.query.get(lang, 'indents') then
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+    end,
+})
+EOF
+'''
+
+[[plugins]]
 repo = 'mason-org/mason.nvim'
 hook_add = '''
 lua << EOF

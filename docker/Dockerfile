@@ -83,6 +83,29 @@ RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --no-modify-path \
 # 0.29.0 and later need .NET 11. Update this together with dotnet-sdk above.
 RUN dotnet tool install --global csharp-ls --version 0.28.0
 
+# Tree-sitter parsers and their queries, in a directory nvim searches by default.
+# Keep the revision equal to rev of nvim-treesitter in nvim/plugins/dein.toml.
+ARG NVIM_TREESITTER_REV=90cd6580e720caedacb91fdd587b747a6e77d61f
+ARG TREE_SITTER_VERSION=0.26.8
+USER root
+RUN curl -fsSL https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-x64.gz \
+        | gunzip > /usr/local/bin/tree-sitter \
+    && chmod 755 /usr/local/bin/tree-sitter \
+    && tree-sitter --version \
+    && mkdir /tmp/ts \
+    && curl -fsSL https://github.com/nvim-treesitter/nvim-treesitter/archive/${NVIM_TREESITTER_REV}.tar.gz \
+        | tar xz -C /tmp/ts --strip-components=1 \
+    && XDG_CACHE_HOME=/tmp/ts-cache XDG_STATE_HOME=/tmp/ts-state nvim --clean --headless \
+        --cmd 'set rtp^=/tmp/ts' \
+        -c "lua require('nvim-treesitter').setup({ install_dir = '/usr/local/share/nvim/site' })" \
+        -c "lua local langs = vim.split('bash c_sharp comment css dockerfile html javascript jsdoc json python regex rust toml tsx typescript yaml zsh', ' '); local ok, done = pcall(function() return require('nvim-treesitter').install(langs):wait(600000) end); if not (ok and done) then print(done); vim.cmd('cquit') end" \
+        -c 'qall' \
+    && cp -rL /usr/local/share/nvim/site/queries /tmp/ts-queries \
+    && rm -rf /usr/local/share/nvim/site/queries \
+    && mv /tmp/ts-queries /usr/local/share/nvim/site/queries \
+    && rm -rf /tmp/ts /tmp/ts-cache /tmp/ts-state
+USER ${USERNAME}
+
 WORKDIR /workspace
 
 CMD ["/usr/bin/zsh"]
