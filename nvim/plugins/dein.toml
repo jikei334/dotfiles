@@ -100,6 +100,76 @@ EOF
 '''
 
 [[plugins]]
+repo = 'akinsho/bufferline.nvim'
+hook_add = '''
+lua << EOF
+-- Close a buffer but keep its windows and tabs, and never drop unsaved changes.
+local function close_buffer(buf)
+    if not vim.bo[buf].buflisted then
+        return
+    end
+    if vim.bo[buf].modified then
+        local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ':t')
+        vim.notify('Not closed, unsaved changes: ' .. (name ~= '' and name or '[No Name]'), vim.log.levels.WARN)
+        return
+    end
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+        vim.api.nvim_win_call(win, function()
+            local alternate = vim.fn.bufnr('#')
+            if alternate > 0 and alternate ~= buf and vim.bo[alternate].buflisted then
+                vim.cmd.buffer(alternate)
+            else
+                vim.cmd.bprevious()
+            end
+            if vim.api.nvim_get_current_buf() == buf then
+                vim.cmd.enew()
+            end
+        end)
+    end
+    if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+        vim.cmd.bdelete(buf)
+    end
+end
+
+require('bufferline').setup({
+    options = {
+        -- Plain text instead of Nerd Font icons.
+        show_buffer_icons = false,
+        show_buffer_close_icons = false,
+        show_close_icon = false,
+        modified_icon = '+',
+        left_trunc_marker = '<',
+        right_trunc_marker = '>',
+        -- Used by :BufferLineCloseOthers. The default discards unsaved changes.
+        close_command = close_buffer,
+    },
+    -- Make the current buffer stand out in terminals without truecolor, too.
+    highlights = {
+        buffer_selected = { ctermfg = 81 },
+        indicator_selected = { ctermfg = 81 },
+    },
+})
+
+-- Quickfix is a listed buffer by default, so H and L would replace the list.
+vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('MyBufferline', { clear = true }),
+    pattern = 'qf',
+    callback = function(args)
+        vim.bo[args.buf].buflisted = false
+    end,
+})
+
+vim.keymap.set('n', 'H', '<Cmd>BufferLineCyclePrev<CR>', { desc = 'Previous buffer' })
+vim.keymap.set('n', 'L', '<Cmd>BufferLineCycleNext<CR>', { desc = 'Next buffer' })
+vim.keymap.set('n', '<leader>bd', function()
+    close_buffer(vim.api.nvim_get_current_buf())
+end, { desc = 'Close this buffer' })
+vim.keymap.set('n', '<leader>bo', '<Cmd>BufferLineCloseOthers<CR>', { desc = 'Close other buffers' })
+vim.keymap.set('n', '<leader>bp', '<Cmd>BufferLinePick<CR>', { desc = 'Pick a buffer by letter' })
+EOF
+'''
+
+[[plugins]]
 repo = 'mason-org/mason.nvim'
 hook_add = '''
 lua << EOF
@@ -128,6 +198,7 @@ require('which-key').setup({
     -- Descriptions for mappings defined in Vim script, which cannot have one.
     spec = {
         { '<leader>', group = 'Leader', mode = { 'n', 'x' } },
+        { '<leader>b', group = 'Buffers' },
         { '<leader>c', group = 'Claude Code', mode = { 'n', 'x' } },
         { '<leader>f', group = 'Find (Telescope)' },
         { '<leader>ff', desc = 'Files' },
