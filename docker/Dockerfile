@@ -111,6 +111,23 @@ RUN apt update && \
     && rm -rf /var/lib/apt/lists/*
 USER ${USERNAME}
 
+# Lean 4. Projects created with this toolchain need no further download.
+# Mathlib has a tag with the same number for every Lean release.
+ARG ELAN_VERSION=4.5.0
+ARG ELAN_SHA256=797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+ARG LEAN_VERSION=4.37.1
+# Mathlib's downloads. Mount a volume here to keep them without the container.
+ENV PATH=/home/${USERNAME}/.elan/bin:$PATH \
+    MATHLIB_CACHE_DIR=/home/${USERNAME}/.mathlib-cache
+RUN mkdir /tmp/elan ${MATHLIB_CACHE_DIR} \
+    && curl -fsSL -o /tmp/elan/elan.tar.gz https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz \
+    && echo "${ELAN_SHA256}  /tmp/elan/elan.tar.gz" | sha256sum -c \
+    && tar xzf /tmp/elan/elan.tar.gz -C /tmp/elan \
+    && /tmp/elan/elan-init -y --no-modify-path --default-toolchain leanprover/lean4:v${LEAN_VERSION} \
+    && rm -rf /tmp/elan \
+    && lean --version \
+    && lake --version
+
 WORKDIR /workspace
 
 CMD ["/usr/bin/zsh"]

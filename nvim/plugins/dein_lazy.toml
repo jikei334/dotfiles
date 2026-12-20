@@ -262,3 +262,78 @@ require('trouble').setup({
 })
 EOF
 '''
+
+[[plugins]]
+repo = 'Julian/lean.nvim'
+# Tested with Neovim 0.11.6. Newer versions may need Neovim 0.12.
+rev = '22a6cf97b18b10c04cff1d1f48c777c12f26cd98'
+# The language server starts as soon as a file is opened, so what ddc.vim
+# needs from it must be known before nvim-lspconfig is loaded on InsertEnter.
+depends = ['ddc-source-lsp']
+on_ft = ['lean']
+hook_add = '''
+lua << EOF
+-- Keys start with <LocalLeader>, which is a backslash.
+vim.g.lean_config = { mappings = true }
+
+local group = vim.api.nvim_create_augroup('MyLean', { clear = true })
+
+-- on_ft can be too late for lean.nvim's ftplugin, so load it before that.
+vim.api.nvim_create_autocmd({ 'BufNew', 'BufReadPre' }, {
+    group = group,
+    pattern = '*.lean',
+    once = true,
+    callback = function()
+        vim.fn['dein#source']('lean.nvim')
+    end,
+})
+
+-- Let :q on the last Lean window close the infoview, too.
+vim.api.nvim_create_autocmd('QuitPre', {
+    group = group,
+    pattern = '*.lean',
+    callback = function()
+        local win = vim.api.nvim_get_current_win()
+        local has_infoview = false
+        for _, other in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            if other ~= win and vim.api.nvim_win_get_config(other).relative == '' then
+                if vim.bo[vim.api.nvim_win_get_buf(other)].filetype ~= 'leaninfo' then
+                    return
+                end
+                has_infoview = true
+            end
+        end
+        if not has_infoview then
+            return
+        end
+        require('lean.infoview').close()
+        -- Bring it back if the file was not closed, e.g. because of changes.
+        vim.schedule(function()
+            if vim.api.nvim_win_is_valid(win) then
+                require('lean.infoview').open()
+            end
+        end)
+    end,
+})
+
+vim.api.nvim_create_autocmd('FileType', {
+    group = group,
+    pattern = 'lean',
+    callback = function(args)
+        -- No pairs for ' and `: names like h' and `foo are common in Lean.
+        vim.b[args.buf].AutoPairs = { ['('] = ')', ['['] = ']', ['{'] = '}', ['"'] = '"' }
+        require('which-key').add({
+            { '<LocalLeader>', group = 'Lean', buffer = args.buf },
+            { '<LocalLeader>d', group = 'Compare goals (diff pins)', buffer = args.buf },
+        })
+    end,
+})
+EOF
+'''
+hook_source = '''
+lua << EOF
+vim.lsp.config('leanls', {
+    capabilities = require('ddc_source_lsp').make_client_capabilities(),
+})
+EOF
+'''
