@@ -146,10 +146,11 @@ nnoremap <silent> <leader>h <cmd>lua vim.lsp.buf.hover()<CR>
 '''
 hook_source = '''
 lua << EOF
-local capabilities = require('ddc_source_lsp').make_client_capabilities()
+vim.lsp.config('*', {
+    capabilities = require('ddc_source_lsp').make_client_capabilities(),
+})
 
 vim.lsp.config('pylsp', {
-    capabilities = capabilities,
     settings = {
         pylsp = {
             plugins = {
@@ -166,7 +167,6 @@ vim.lsp.config('pylsp', {
 vim.lsp.enable('pylsp')
 
 vim.lsp.config('rust_analyzer', {
-    capabilities = capabilities,
     settings = {
         ['rust-analyzer'] = {
             cargo = {
@@ -189,14 +189,12 @@ vim.lsp.config('rust_analyzer', {
 vim.lsp.enable('rust_analyzer')
 
 -- vim.lsp.config('csharp_ls', {
---     capabilities = capabilities,
 --     settings = {
 --     },
 -- })
 -- vim.lsp.enable('csharp_ls')
 
 vim.lsp.config('ts_ls', {
-    capabilities = capabilities,
     settings = {
     },
 })
@@ -211,7 +209,12 @@ repo = 'uga-rosa/ddc-source-lsp-setup'
 on_source = ['ddc.vim']
 hook_source = '''
 lua << EOF
-require('ddc_source_lsp_setup').setup()
+-- ddc.vim can be sourced before nvim-lspconfig (e.g. by CommandlinePre), and
+-- override_capabilities needs lspconfig at that point. It also only affects
+-- the legacy lspconfig setup(); capabilities are set by vim.lsp.config('*').
+require('ddc_source_lsp_setup').setup({
+    override_capabilities = false,
+})
 EOF
 '''
 
