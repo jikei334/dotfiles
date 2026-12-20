@@ -104,6 +104,7 @@ require('which-key').setup({
         { '<leader>fg', desc = 'Grep' },
         { '<leader>fb', desc = 'Buffers' },
         { '<leader>fh', desc = 'Help tags' },
+        { '<leader>g', group = 'Git (Gitsigns)', mode = { 'n', 'x' } },
         { '<leader>x', group = 'Lists (Trouble)' },
         { '<leader>s', group = 'Shell' },
         { '<leader>sh', desc = 'Open shell (deol)' },
