@@ -104,6 +104,11 @@ RUN curl -fsSL https://github.com/tree-sitter/tree-sitter/releases/download/v${T
     && rm -rf /usr/local/share/nvim/site/queries \
     && mv /tmp/ts-queries /usr/local/share/nvim/site/queries \
     && rm -rf /tmp/ts /tmp/ts-cache /tmp/ts-state
+
+# Opened from nvim with <leader>gg (snacks.nvim).
+RUN apt update && \
+    apt install -y lazygit \
+    && rm -rf /var/lib/apt/lists/*
 USER ${USERNAME}
 
 WORKDIR /workspace

@@ -170,6 +170,55 @@ EOF
 '''
 
 [[plugins]]
+repo = 'folke/snacks.nvim'
+hook_add = '''
+lua << EOF
+-- Only the parts that no other plugin here covers. The rest stays disabled.
+-- Icons are left out so that no Nerd Font is needed.
+require('snacks').setup({
+    bigfile = {},
+    indent = {},
+    words = {},
+    zen = {},
+    scratch = { icon = '' },
+    lazygit = {
+        config = {
+            gui = { nerdFontsVersion = '' },
+            disableStartupPopups = true,
+        },
+    },
+    dashboard = {
+        preset = {
+            keys = {
+                { key = 'f', desc = 'Find file', action = ':Telescope find_files' },
+                { key = 'g', desc = 'Find text', action = ':Telescope live_grep' },
+                { key = 'r', desc = 'Recent files', action = ':Telescope oldfiles' },
+                { key = 'n', desc = 'New file', action = ':ene | startinsert' },
+                { key = 'q', desc = 'Quit', action = ':qa' },
+            },
+        },
+        -- The default startup section needs lazy.nvim.
+        sections = {
+            { section = 'header' },
+            { section = 'keys', gap = 1 },
+        },
+    },
+})
+
+vim.keymap.set('n', '<leader>gg', function()
+    -- snacks writes lazygit's theme here but does not create the directory.
+    vim.fn.mkdir(vim.fn.stdpath('cache'), 'p')
+    Snacks.lazygit()
+end, { desc = 'Lazygit' })
+vim.keymap.set('n', '<leader>z', function() Snacks.zen() end, { desc = 'Zen mode' })
+vim.keymap.set('n', '<leader>.', function() Snacks.scratch() end, { desc = 'Scratch buffer' })
+-- Not ]] and [[: those are built-in motions that many filetypes also remap.
+vim.keymap.set('n', ']w', function() Snacks.words.jump(vim.v.count1) end, { desc = 'Next use of this word (LSP)' })
+vim.keymap.set('n', '[w', function() Snacks.words.jump(-vim.v.count1) end, { desc = 'Previous use of this word (LSP)' })
+EOF
+'''
+
+[[plugins]]
 repo = 'mason-org/mason.nvim'
 hook_add = '''
 lua << EOF
@@ -205,7 +254,7 @@ require('which-key').setup({
         { '<leader>fg', desc = 'Grep' },
         { '<leader>fb', desc = 'Buffers' },
         { '<leader>fh', desc = 'Help tags' },
-        { '<leader>g', group = 'Git (Gitsigns)', mode = { 'n', 'x' } },
+        { '<leader>g', group = 'Git', mode = { 'n', 'x' } },
         { '<leader>x', group = 'Lists (Trouble)' },
         { '<leader>s', group = 'Shell' },
         { '<leader>sh', desc = 'Open shell (deol)' },
