@@ -28,6 +28,9 @@ require('noice').setup({
     cmdline = {
         view = 'cmdline_popup',
     },
+    lsp = {
+        signature = { enabled = false }, -- denops-signature_help shows it
+    },
     views = {
         cmdline_popup = {
             position = {
