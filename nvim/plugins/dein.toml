@@ -36,6 +36,22 @@ require('noice').setup({
             },
         },
     },
+    routes = {
+        -- Keep list output (:ls, :nmap, ...) in a split until closed with q.
+        {
+            view = 'messages',
+            filter = {
+                event = 'msg_show',
+                any = {
+                    -- :!cmd echoes its command line as list_cmd
+                    { kind = 'list_cmd', ['not'] = { find = '^:!' } },
+                    -- only the first line of these is sent as list_cmd
+                    { kind = '', cmdline = '^:%s*fu' },
+                    { kind = '', cmdline = '^:%s*ve' },
+                },
+            },
+        },
+    },
 })
 EOF
 '''
