@@ -80,7 +80,8 @@ RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --no-modify-path \
     && rustup toolchain install \
         ${RUST_CHANNEL}-x86_64-unknown-linux-gnu
 
-RUN dotnet tool install --global csharp-ls
+# 0.29.0 and later need .NET 11. Update this together with dotnet-sdk above.
+RUN dotnet tool install --global csharp-ls --version 0.28.0
 
 WORKDIR /workspace
 
