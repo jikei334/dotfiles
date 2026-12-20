@@ -68,3 +68,14 @@ nnoremap <silent> <leader>fg :Telescope live_grep<CR>
 nnoremap <silent> <leader>fb :Telescope buffers<CR>
 nnoremap <silent> <leader>fh :Telescope help_tags<CR>
 '''
+
+[[plugins]]
+repo = 'mason-org/mason.nvim'
+hook_add = '''
+lua << EOF
+-- Tools already on PATH (e.g. from the Docker image) win over mason's.
+require('mason').setup({
+    PATH = 'append',
+})
+EOF
+'''
