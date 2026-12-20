@@ -70,7 +70,7 @@ call ddc#custom#patch_global('sourceOptions', #{
 \       sorters: [],
 \   },
 \})
-call ddc#custom#patch_global('cmdlineSources', #{
+call ddc#custom#patch_global('cmdlineSources', {
 \   ':': ['cmdline', 'cmdline_history', 'around'],
 \})
 call ddc#custom#patch_global('sourceParams', #{
