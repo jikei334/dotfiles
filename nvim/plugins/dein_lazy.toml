@@ -133,10 +133,6 @@ repo = 'lewis6991/gitsigns.nvim'
 rev = 'v2.1.0'
 on_event = ['BufRead', 'BufNewFile']
 on_cmd = 'Gitsigns'
-hook_add = '''
-" vim-airline shows the number of changed lines. Hide it when there are none.
-let g:airline#extensions#hunks#non_zero_only = 1
-'''
 hook_source = '''
 lua << EOF
 -- Plain characters that differ by kind, so they can be told apart without color.

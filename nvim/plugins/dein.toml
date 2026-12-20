@@ -5,10 +5,198 @@ repo = 'Shougo/dein.vim'
 repo = 'tomasr/molokai'
 
 [[plugins]]
-repo = 'vim-airline/vim-airline'
+repo = 'nvim-lualine/lualine.nvim'
+hook_add = '''
+lua << EOF
+-- The colors of vim-airline's powerlineish theme. All of them exist in the
+-- 256 color palette, so they look the same without truecolor.
+local theme = {
+    normal = {
+        a = { fg = '#005f00', bg = '#afd700', gui = 'bold' },
+        b = { fg = '#9e9e9e', bg = '#303030' },
+        c = { fg = '#ffffff', bg = '#121212' },
+    },
+    insert = {
+        a = { fg = '#005f5f', bg = '#ffffff', gui = 'bold' },
+        b = { fg = '#87d7ff', bg = '#0087af' },
+        c = { fg = '#87d7ff', bg = '#005f87' },
+    },
+    visual = { a = { fg = '#080808', bg = '#ffaf00', gui = 'bold' } },
+    replace = { a = { fg = '#ffffff', bg = '#d70000', gui = 'bold' } },
+    inactive = {
+        a = { fg = '#9e9e9e', bg = '#121212' },
+        b = { fg = '#9e9e9e', bg = '#121212' },
+        c = { fg = '#9e9e9e', bg = '#121212' },
+    },
+}
+local red, yellow, green, blue = '#ff5f87', '#ffd75f', '#afd700', '#87d7ff'
 
-[[plugins]]
-repo = 'vim-airline/vim-airline-themes'
+-- Show a component only in windows with at least this many columns.
+local function min_width(columns)
+    return function()
+        return vim.api.nvim_win_get_width(0) >= columns
+    end
+end
+
+-- Syntax nodes that give the place in the file its name.
+local scopes = {
+    'function_item', 'impl_item', 'trait_item', 'mod_item', -- Rust
+    'function_definition', 'class_definition', -- Python, shell
+    'function_declaration', 'generator_function_declaration', -- JavaScript
+    'method_definition', 'abstract_class_declaration',
+    'class_declaration', 'method_declaration', 'constructor_declaration', -- C#
+    'struct_declaration', 'interface_declaration', 'local_function_statement',
+}
+local is_scope = {}
+for _, scope in ipairs(scopes) do
+    is_scope[scope] = true
+end
+
+local function scope_name(node)
+    if is_scope[node:type()] then
+        return node:field('name')[1] or node:field('type')[1]
+    end
+    -- const name = () => {}
+    if node:type() == 'variable_declarator' then
+        local value = node:field('value')[1]
+        if value and (value:type() == 'arrow_function' or value:type() == 'function_expression') then
+            return node:field('name')[1]
+        end
+    end
+end
+
+local function current_function()
+    if not vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] then
+        return ''
+    end
+    -- The syntax tree can be behind the text for a moment while typing.
+    local ok, names = pcall(function()
+        local names = {}
+        local node = vim.treesitter.get_node()
+        while node do
+            local name = scope_name(node)
+            if name then
+                table.insert(names, 1, (vim.treesitter.get_node_text(name, 0):match('[^\n]*')))
+            end
+            node = node:parent()
+        end
+        return names
+    end)
+    if not ok or #names == 0 then
+        return ''
+    end
+    -- Keep the innermost names when they do not all fit.
+    local text = table.concat(names, ' > ')
+    while #names > 1 and vim.fn.strdisplaywidth(text) > 40 do
+        table.remove(names, 1)
+        text = '.. > ' .. table.concat(names, ' > ')
+    end
+    return (text:gsub('%%', '%%%%'))
+end
+
+-- The line of the first trailing space or mixed indent, like vim-airline.
+local function whitespace()
+    local buf = vim.api.nvim_get_current_buf()
+    if vim.bo.buftype ~= '' or not vim.bo.modifiable or vim.api.nvim_buf_line_count(buf) > 20000 then
+        return ''
+    end
+    local tick = vim.b.changedtick
+    local cache = vim.b.whitespace_warning
+    -- Do not warn about the space that is just being typed.
+    if not cache or (cache.tick ~= tick and vim.fn.mode() == 'n') then
+        local found = {}
+        for name, pattern in pairs({ trailing = [[\s$]], ['mixed-indent'] = [[\v^(\t+ +\t| +\t)]] }) do
+            local line = vim.fn.search(pattern, 'nwc', 0, 100)
+            if line > 0 then
+                found[#found + 1] = name .. ':' .. line
+            end
+        end
+        table.sort(found)
+        cache = { tick = tick, text = table.concat(found, ' ') }
+        vim.b.whitespace_warning = cache
+    end
+    return cache.text
+end
+
+local prose = { markdown = true, text = true }
+
+require('lualine').setup({
+    options = {
+        theme = theme,
+        icons_enabled = true,
+    },
+    sections = {
+        lualine_a = {
+            'mode',
+            function() return vim.o.paste and 'PASTE' or '' end,
+        },
+        lualine_b = {
+            { 'branch', cond = min_width(70) },
+            {
+                'diff',
+                -- Use the numbers gitsigns already has.
+                source = function()
+                    local status = vim.b.gitsigns_status_dict
+                    return status and {
+                        added = status.added,
+                        modified = status.changed,
+                        removed = status.removed,
+                    }
+                end,
+                diff_color = {
+                    added = { fg = green },
+                    modified = { fg = yellow },
+                    removed = { fg = red },
+                },
+                cond = min_width(70),
+            },
+        },
+        lualine_c = {
+            { 'filename', path = 1, symbols = { modified = '+', readonly = '', newfile = '[New]' } },
+            { current_function, icon = 'ƒ', cond = min_width(100) },
+        },
+        lualine_x = {
+            {
+                function() return 'REC @' .. vim.fn.reg_recording() end,
+                icon = '',
+                color = { fg = red },
+                cond = function() return vim.fn.reg_recording() ~= '' end,
+            },
+            'selectioncount',
+            {
+                'diagnostics',
+                symbols = { error = ' ', warn = ' ', info = ' ', hint = ' ' },
+                diagnostics_color = {
+                    error = { fg = red },
+                    warn = { fg = yellow },
+                    info = { fg = blue },
+                    hint = { fg = green },
+                },
+            },
+            { 'lsp_status', icon = '', cond = min_width(100) },
+            { whitespace, color = { fg = yellow }, cond = min_width(70) },
+        },
+        lualine_y = {
+            {
+                function() return vim.fn.wordcount().words .. ' words' end,
+                cond = function() return prose[vim.bo.filetype] end,
+            },
+            { 'filetype', cond = min_width(70) },
+            {
+                function()
+                    local encoding = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
+                    return encoding .. (vim.bo.bomb and '[BOM]' or '') .. '[' .. vim.bo.fileformat .. ']'
+                end,
+                cond = min_width(100),
+            },
+        },
+        lualine_z = { '%p%%', '%l/%L:%v' },
+    },
+    -- No tabline here: bufferline.nvim draws it.
+    extensions = { 'quickfix', 'trouble', 'mason' },
+})
+EOF
+'''
 
 [[plugins]]
 repo = 'vim-denops/denops.vim'

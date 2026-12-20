@@ -19,8 +19,6 @@ local options = {
     title = true,
     titleold = "Terminal",
     titlestring = "%F",
-
-    statusline = '%F%m%r%h%w%=(%{&ff}/%Y)\\ (line\\ %l\\/%L.\\ col\\ %c)\\',
 }
 
 vim.cmd("colorscheme molokai")
@@ -28,15 +26,6 @@ vim.cmd("colorscheme molokai")
 for k, v in pairs(options) do
     vim.opt[k] = v
 end
-
-
--- airline
-vim.g.airline_theme = 'powerlineish'
-vim.g['airline#extensions#syntastic#enabled'] = 1
-vim.g['airline#extensions#branch#enabled'] = 1
-vim.g['airline#extensions#tabline#enabled'] = 0 -- bufferline.nvim draws it
-vim.g['airline#extensions#tagbar#enabled'] = 1
-vim.g['airline_skip_empty_sections'] = 1
 
 -- whitespace
 vim.api.nvim_create_autocmd("FileType", {
