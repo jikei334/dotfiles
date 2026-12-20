@@ -200,6 +200,42 @@ vim.lsp.config('ts_ls', {
 })
 vim.lsp.enable('ts_ls')
 
+-- rust-analyzer rejects hint requests sent while it is still loading the
+-- project, and nvim does not retry them. Ask again, or the hints would only
+-- show up after the first edit.
+-- Enabling them again also resets nvim's record of the lines it has drawn.
+-- Without that, a redraw before the answer arrives can leave hints undrawn.
+local function reload_hints(bufnr)
+    if vim.api.nvim_buf_is_loaded(bufnr) and vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }) then
+        vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+    end
+end
+
+local inlay_hint_handler = vim.lsp.handlers['textDocument/inlayHint']
+local retrying = {}
+vim.lsp.handlers['textDocument/inlayHint'] = function(err, result, ctx)
+    if not err or err.code ~= vim.lsp.protocol.ErrorCodes.ContentModified then
+        return inlay_hint_handler(err, result, ctx)
+    end
+    local bufnr = ctx.bufnr
+    if not retrying[bufnr] then
+        retrying[bufnr] = true
+        vim.defer_fn(function()
+            retrying[bufnr] = nil
+            reload_hints(bufnr)
+        end, 200)
+    end
+end
+
+vim.lsp.handlers['workspace/inlayHint/refresh'] = function(_, _, ctx)
+    for _, bufnr in ipairs(vim.lsp.get_buffers_by_client_id(ctx.client_id)) do
+        if #vim.fn.win_findbuf(bufnr) > 0 then
+            reload_hints(bufnr)
+        end
+    end
+    return vim.NIL
+end
+
 vim.lsp.inlay_hint.enable(true)
 EOF
 '''
