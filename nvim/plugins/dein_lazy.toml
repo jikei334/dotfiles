@@ -126,3 +126,57 @@ vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
 })
 EOF
 '''
+
+[[plugins]]
+repo = 'folke/todo-comments.nvim'
+depends = ['plenary.nvim']
+on_event = ['BufRead', 'BufNewFile']
+on_cmd = ['TodoTelescope', 'TodoTrouble', 'TodoQuickFix', 'TodoLocList']
+hook_source = '''
+lua << EOF
+-- Plain text instead of Nerd Font icons.
+local keywords = {}
+for _, name in ipairs({ 'FIX', 'TODO', 'HACK', 'WARN', 'PERF', 'NOTE', 'TEST' }) do
+    keywords[name] = { icon = '*' }
+end
+
+require('todo-comments').setup({
+    signs = false,
+    keywords = keywords,
+})
+EOF
+'''
+
+[[plugins]]
+repo = 'folke/trouble.nvim'
+# todo-comments.nvim provides the todo list.
+depends = ['todo-comments.nvim']
+on_cmd = 'Trouble'
+hook_add = '''
+lua << EOF
+vim.keymap.set('n', '<leader>xx', '<Cmd>Trouble diagnostics toggle<CR>', { desc = 'Diagnostics (all open files)' })
+vim.keymap.set('n', '<leader>xb', '<Cmd>Trouble diagnostics toggle filter.buf=0<CR>', { desc = 'Diagnostics (this file)' })
+vim.keymap.set('n', '<leader>xt', '<Cmd>Trouble todo toggle<CR>', { desc = 'TODO comments' })
+EOF
+'''
+hook_source = '''
+lua << EOF
+-- Plain text instead of Nerd Font icons.
+local kinds = {}
+for name in pairs(vim.lsp.protocol.SymbolKind) do
+    if type(name) == 'string' then
+        kinds[name] = ''
+    end
+end
+
+require('trouble').setup({
+    focus = true,
+    icons = {
+        indent = { fold_open = '- ', fold_closed = '+ ' },
+        folder_closed = '',
+        folder_open = '',
+        kinds = kinds,
+    },
+})
+EOF
+'''
